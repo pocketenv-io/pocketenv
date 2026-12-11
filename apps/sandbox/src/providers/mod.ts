@@ -30,7 +30,7 @@ abstract class BaseProvider {
   abstract create(options: SandboxOptions): Promise<BaseSandbox>;
 }
 
-export type Provider = "daytona" | "deno" | "vercel" | "sprites";
+export type Provider = "daytona" | "deno" | "vercel" | "sprites" | "floo";
 
 export interface SandboxOptions {
   id?: string;
@@ -51,6 +51,9 @@ export interface SandboxOptions {
   vercelApiToken?: string;
   vercelProjectId?: string;
   vercelTeamId?: string;
+  flooApiKey?: string;
+  flooOrgId?: string;
+  flooAppName?: string;
   image?: string;
   [key: string]: any;
 }
@@ -74,6 +77,10 @@ export async function createSandbox(
       );
     case "sprites":
       return import("./sprites/mod.ts").then((module) =>
+        new module.default().create(options),
+      );
+    case "floo":
+      return import("./floo/mod.ts").then((module) =>
         new module.default().create(options),
       );
     default:
@@ -125,6 +132,10 @@ export async function getSandboxById(
     case "sprites":
       return import("./sprites/mod.ts").then((module) =>
         new module.default().get(id, options?.spriteToken),
+      );
+    case "floo":
+      return import("./floo/mod.ts").then((module) =>
+        new module.default().get(id, options),
       );
     default:
       consola.error(`Provider ${provider} is not supported yet.`);
